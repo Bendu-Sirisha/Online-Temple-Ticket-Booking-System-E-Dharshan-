@@ -1,0 +1,437 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - E-Dharshan</title>
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; scroll-behavior: smooth; }
+        
+        .ad-navbar {
+            background: linear-gradient(90deg, var(--primary-color), #8b1429);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .ad-navbar .brand { display: flex; align-items: center; gap: 1rem; font-weight: bold; font-size: 1.2rem; }
+        .ad-navbar a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; transition: all 0.3s; }
+        .ad-navbar a:hover { background: rgba(255,255,255,0.2); }
+        .ad-navbar a.active { background: rgba(255,255,255,0.3); border-bottom: 2px solid white; }
+        
+        .ad-navbar > div:last-child { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        
+        .ad-container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .stat-card h3 { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 2rem; color: var(--primary-color); font-weight: bold; }
+        .stat-card .icon { float: right; font-size: 2.5rem; color: rgba(0,0,0,0.1); }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin: 2rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(196,30,58,0.3); }
+        
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+        
+        .table-responsive {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            color: #333;
+        }
+        
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        table tr:hover { background: #f9f9f9; }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        
+        .temple-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        
+        .temple-card:hover { transform: translateY(-5px); }
+        
+        .temple-header {
+            background: linear-gradient(135deg, var(--primary-color), #8b1429);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+        
+        .temple-info h3 { margin-bottom: 0.5rem; }
+        .temple-info p { margin: 0.25rem 0; opacity: 0.9; }
+        
+        .temple-body {
+            padding: 1.5rem;
+        }
+        
+        .slots-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .slot-item { }
+        .slot-item small { color: #666; display: block; }
+        .slot-item strong { color: var(--primary-color); font-size: 1.2rem; }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+        }
+        
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+        
+        @media (max-width: 768px) {
+            .ad-container { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .temple-header { flex-direction: column; }
+            table { font-size: 0.9rem; }
+            table th, table td { padding: 0.75rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="ad-navbar">
+        <div class="brand">
+            <i class="fas fa-crown"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <div>
+            <a href="#manage-temples"><i class="fas fa-gopuram"></i> Manage Temples</a>
+            <a href="#recent-bookings"><i class="fas fa-ticket-alt"></i> Recent Bookings</a>
+            <a href="{% url 'admin_logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div style="padding: 1rem 2rem; background: white; border-bottom: 1px solid #dee2e6;">
+            <div style="max-width: 1400px; margin: 0 auto;">
+                {% for message in messages %}
+                    <div style="background: {% if message.tags == 'error' %}#f8d7da{% elif message.tags == 'success' %}#d4edda{% else %}#d1ecf1{% endif %}; color: {% if message.tags == 'error' %}#721c24{% elif message.tags == 'success' %}#155724{% else %}#0c5460{% endif %}; padding: 0.8rem; border-radius: 5px; margin-bottom: 0.5rem;">
+                        <i class="fas fa-{% if message.tags == 'error' %}exclamation-circle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="ad-container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-gopuram"></i></div>
+                <h3>Total Temples</h3>
+                <div class="value">{{ total_temples }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-ticket-alt"></i></div>
+                <h3>Total Bookings</h3>
+                <div class="value">{{ total_bookings }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <h3>Confirmed Bookings</h3>
+                <div class="value">{{ confirmed_bookings }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-coins"></i></div>
+                <h3>Total Revenue</h3>
+                <div class="value">{{ total_revenue }}</div>
+            </div>
+        </div>
+
+        <!-- Temples Section -->
+        <h2 class="section-title" id="manage-temples">
+            <i class="fas fa-gopuram"></i>
+            Manage Temples
+        </h2>
+
+        <!-- Search + Actions -->
+        <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+            <form method="GET" action="" style="display:flex; gap:0.5rem; align-items:center;">
+                <input 
+                    type="search" 
+                    name="q" 
+                    placeholder="Search temples by name, location or description..." 
+                    value="{{ q|default:'' }}" 
+                    style="padding:0.6rem 0.8rem; border:1px solid #ddd; border-radius:6px; min-width:280px;"
+                >
+                <button type="submit" class="btn btn-primary btn-sm" style="padding:0.5rem 0.8rem;">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                {% if q %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary btn-sm" style="padding:0.5rem 0.8rem;">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                {% endif %}
+            </form>
+
+            <div class="btn-group" style="margin-left:auto;">
+                <a href="{% url 'add_temple' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Temple
+                </a>
+            </div>
+        </div>
+
+        {% if temples %}
+            {% for temple in temples %}
+                <div class="temple-card">
+                    <div class="temple-header">
+                        <div class="temple-info">
+                            <h3>{{ temple.name }}</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> {{ temple.location }}</p>
+                            <p style="margin-top: 0.5rem; font-size: 0.9rem; max-width: 400px;">{{ temple.description|truncatewords:20 }}</p>
+                        </div>
+                        {% if temple.image %}
+                            <img src="{{ temple.image.url }}" alt="{{ temple.name }}" style="width: 100px; height: 100px; border-radius: 5px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    <div class="temple-body">
+                        <div class="slots-info">
+                            <div class="slot-item">
+                                <small>Available Slots</small>
+                                <strong>{{ temple.available_slots }}/{{ temple.total_slots }}</strong>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <a href="{% url 'edit_temple' temple.id %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form method="POST" action="{% url 'delete_temple' temple.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this temple?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                            <a href="{% url 'add_timeslot' temple.id %}" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-clock"></i> Add Time Slot
+                            </a>
+                        </div>
+                        {% if temple.timeslots.all %}
+                            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                                <strong style="color: #333; display: block; margin-bottom: 0.5rem;">Time Slots:</strong>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                    {% for slot in temple.timeslots.all %}
+                                        <span class="badge badge-info">
+                                            {{ slot.day_of_week }} {{ slot.start_time|time:"H:i" }}-{{ slot.end_time|time:"H:i" }} ({{ slot.available_slots }}/{{ slot.total_slots }})
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-gopuram"></i>
+                <p>No temples yet. <a href="{% url 'add_temple' %}" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">Create your first temple</a></p>
+            </div>
+        {% endif %}
+
+        <!-- Bookings Section -->
+        <h2 class="section-title" id="recent-bookings">
+            <i class="fas fa-ticket-alt"></i>
+            Recent Bookings
+        </h2>
+
+        {% if bookings %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>User</th>
+                            <th>Temple</th>
+                            <th>Booking Date</th>
+                            <th>Time Slot</th>
+                            <th>Tickets</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings|slice:":20" %}
+                            <tr>
+                                <td><a href="{% url 'view_booking_details' booking.id %}" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">{{ booking.booking_id }}</a></td>
+                                <td>{{ booking.user.username }}</td>
+                                <td>{{ booking.temple.name }}</td>
+                                <td>{{ booking.booking_date }}</td>
+                                <td>
+                                    {% if booking.timeslot %}
+                                        {{ booking.timeslot.day_of_week }} {{ booking.timeslot.start_time|time:"H:i" }}-{{ booking.timeslot.end_time|time:"H:i" }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ booking.number_of_tickets }}</strong></td>
+                                <td>
+                                    <span class="badge {% if booking.status == 'confirmed' %}badge-success{% elif booking.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </td>
+                                <td><small>{{ booking.created_at|date:"M d, Y" }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if bookings|length > 20 %}
+                <p style="text-align: center; margin-top: 1rem; color: #666;"><small>Showing 20 of {{ bookings|length }} bookings</small></p>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-ticket-alt"></i>
+                <p>No bookings yet</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Smooth scroll and active link highlighting
+        document.querySelectorAll('.ad-navbar a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Update active link
+                    document.querySelectorAll('.ad-navbar a[href^="#"]').forEach(a => a.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Highlight active link on page scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            document.querySelectorAll('[id]').forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            document.querySelectorAll('.ad-navbar a[href^="#"]').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

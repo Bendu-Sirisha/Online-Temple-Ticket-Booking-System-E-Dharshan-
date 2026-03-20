@@ -1,0 +1,374 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Dharshan - Temple Ticket Booking System</title>
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <div class="logo-section">
+                <img src="{% static 'bookings/images/logo1.png' %}" alt="E-Dharshan Logo" class="logo-img">
+                <h1 class="logo-text">E-Dharshan</h1>
+            </div>
+
+            <!-- Hamburger Menu -->
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Navigation Links -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link" onclick="scrollToSection(event, 'home')">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link" onclick="scrollToSection(event, 'about')">About</a>
+                </li>
+
+                <!-- User Authentication -->
+                {% if user.is_authenticated %}
+                    <li class="nav-item user-menu">
+                        <a href="javascript:void(0);" class="nav-link user-toggle" id="userToggle">
+                            <i class="fas fa-user-circle"></i> {{ user.username }}
+                        </a>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="{% url 'dashboard' %}" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="{% url 'user_logout' %}" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'user_login' %}" class="nav-link btn-nav btn-login">
+                            <i class="fas fa-sign-in-alt"></i> User Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'user_register' %}" class="nav-link btn-nav btn-register">
+                            <i class="fas fa-user-plus"></i> User Register
+                        </a>
+                    </li>
+                {% endif %}
+
+                <!-- Admin Authentication -->
+                {% if user.is_staff %}
+                    <li class="nav-item admin-menu">
+                        <a href="javascript:void(0);" class="nav-link admin-toggle" id="adminToggle">
+                            <i class="fas fa-crown"></i> Admin
+                        </a>
+                        <div class="dropdown-menu" id="adminDropdown">
+                            <a href="{% url 'admin_dashboard' %}" class="dropdown-item">
+                                <i class="fas fa-chart-line"></i> Dashboard
+                            </a>
+                            <a href="{% url 'admin_logout' %}" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'admin_login' %}" class="nav-link btn-nav btn-admin">
+                            <i class="fas fa-key"></i> Admin Login
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Messages Section -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible" role="alert">
+                    <button type="button" class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                    <i class="fas fa-info-circle"></i> {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Hero Section / Home -->
+    <section id="home" class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Welcome to E-Dharshan</h1>
+            <p class="hero-subtitle">Online Temple Ticket Booking System</p>
+            <p class="hero-description">Book your sacred temple visit with ease. Secure online booking for divine experiences.</p>
+            {% if not user.is_authenticated %}
+                <div class="hero-buttons">
+                    <a href="{% url 'user_register' %}" class="btn btn-primary">
+                        <i class="fas fa-ticket-alt"></i> Book Tickets
+                    </a>
+                    <a href="{% url 'user_login' %}" class="btn btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </a>
+                </div>
+            {% else %}
+                <div class="hero-buttons">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        <div class="hero-image">
+            <img src="{% static 'bookings/images/logo1.png' %}" alt="E-Dharshan Logo" class="hero-img">
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About E-Dharshan</h2>
+            <p class="section-subtitle">Discover the future of temple bookings</p>
+
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>What is E-Dharshan?</h3>
+                    <p>
+                        E-Dharshan is a modern, secure online ticket booking system designed specifically for temples. 
+                        We bridge the gap between ancient spirituality and modern technology, making it convenient for devotees 
+                        to book their temple visits online without any hassle.
+                    </p>
+                    <p>
+                        Our platform is built with user convenience and security in mind. Whether you're a regular devotee or 
+                        planning your first temple visit, E-Dharshan makes the entire booking process smooth and efficient.
+                    </p>
+
+                    <h3>Our Mission</h3>
+                    <p>
+                        To provide a seamless, secure, and user-friendly online booking platform that respects traditions 
+                        while embracing modern technology. We aim to make temple visits more accessible and organized for everyone.
+                    </p>
+
+                    <h3>Why Choose Us?</h3>
+                    <ul class="benefits-list">
+                        <li><i class="fas fa-check-circle"></i> Easy online booking - No long queues</li>
+                        <li><i class="fas fa-check-circle"></i> Secure payment gateway - Your data is safe</li>
+                        <li><i class="fas fa-check-circle"></i> Instant confirmation - Get updates via email</li>
+                        <li><i class="fas fa-check-circle"></i> Multiple ticket categories - Choose what suits you</li>
+                        <li><i class="fas fa-check-circle"></i> 24/7 customer support - We're always here to help</li>
+                    </ul>
+                </div>
+
+                <div class="about-image">
+                    <img src="{% static 'bookings/images/bhadrakali.png' %}" alt="Temple Image" class="about-img">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Temples Section -->
+    {% if temples %}
+        <section id="temples" class="temples-section">
+            <div class="container">
+                <h2 class="section-title">Featured Temples</h2>
+                <p class="section-subtitle">Select a temple and book your tickets online</p>
+                
+                <style>
+                    .temples-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                        gap: 2rem;
+                        margin-top: 2rem;
+                    }
+                    
+                    .temple-item {
+                        background: white;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                        transition: transform 0.3s, box-shadow 0.3s;
+                    }
+                    
+                    .temple-item:hover {
+                        transform: translateY(-10px);
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+                    }
+                    
+                    .temple-img-wrapper {
+                        width: 100%;
+                        height: 250px;
+                        overflow: hidden;
+                        background: linear-gradient(135deg, var(--primary-color), #8b1429);
+                    }
+                    
+                    .temple-img-wrapper img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    }
+                    
+                    .temple-info {
+                        padding: 1.5rem;
+                    }
+                    
+                    .temple-info h3 {
+                        color: var(--primary-color);
+                        margin-bottom: 0.5rem;
+                        font-size: 1.3rem;
+                    }
+                    
+                    .temple-location {
+                        color: #666;
+                        font-size: 0.9rem;
+                        margin-bottom: 1rem;
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                    }
+                    
+                    .temple-desc {
+                        color: #555;
+                        font-size: 0.95rem;
+                        margin-bottom: 1rem;
+                        line-height: 1.5;
+                    }
+                    
+                    .temple-slots {
+                        background: #f0f5ff;
+                        padding: 0.8rem;
+                        border-radius: 5px;
+                        margin-bottom: 1rem;
+                        color: var(--primary-color);
+                        font-weight: 600;
+                        text-align: center;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 0.5rem;
+                    }
+                    
+                    .book-btn {
+                        width: 100%;
+                        padding: 0.8rem;
+                        background: linear-gradient(135deg, var(--primary-color), #8b1429);
+                        color: white;
+                        border: none;
+                        border-radius: 5px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        text-decoration: none;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 0.5rem;
+                        transition: all 0.3s;
+                    }
+                    
+                    .book-btn:hover {
+                        transform: scale(1.02);
+                        box-shadow: 0 5px 15px rgba(196,30,58,0.3);
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .temples-grid {
+                            grid-template-columns: 1fr;
+                            gap: 1rem;
+                        }
+                    }
+                </style>
+
+                <div class="temples-grid">
+                    {% for temple in temples %}
+                        <div class="temple-item">
+                            {% if temple.image %}
+                                <div class="temple-img-wrapper">
+                                    <img src="{{ temple.image.url }}" alt="{{ temple.name }}">
+                                </div>
+                            {% else %}
+                                <div class="temple-img-wrapper" style="display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-gopuram" style="font-size: 4rem; color: white; opacity: 0.3;"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="temple-info">
+                                <h3>{{ temple.name }}</h3>
+                                <div class="temple-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    {{ temple.location }}
+                                </div>
+                                <p class="temple-desc">
+                                    {{ temple.description|truncatewords:20 }}
+                                </p>
+                                <div class="temple-slots">
+                                    <i class="fas fa-chair"></i>
+                                    {{ temple.available_slots }}/{{ temple.total_slots }} slots available
+                                </div>
+                                
+                                {% if user.is_authenticated %}
+                                    <a href="{% url 'book_temple' temple.id %}" class="book-btn">
+                                        <i class="fas fa-ticket-alt"></i> Book Now
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'user_login' %}" class="book-btn">
+                                        <i class="fas fa-sign-in-alt"></i> Login to Book
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>E-Dharshan</h3>
+                    <p>Bridging tradition with technology</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 E-Dharshan. All rights reserved. | Auspicious Bookings, Blessed Visits</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="{% static 'bookings/js/script.js' %}"></script>
+</body>
+</html>

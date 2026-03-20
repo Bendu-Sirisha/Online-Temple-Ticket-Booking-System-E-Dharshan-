@@ -1,0 +1,311 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book {{ temple.name }} - E-Dharshan</title>
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f5f5, #e0e0e0); min-height: 100vh; }
+        
+        .top-nav {
+            background: linear-gradient(90deg, var(--primary-color), #8b1429);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .top-nav a { color: white; text-decoration: none; margin-left: 1rem; }
+        .top-nav a:hover { text-decoration: underline; }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .temple-header {
+            background: linear-gradient(135deg, var(--primary-color), #8b1429);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            gap: 2rem;
+            align-items: start;
+        }
+        
+        .temple-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .temple-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .temple-info h1 { margin-bottom: 0.5rem; }
+        .temple-info p { margin: 0.5rem 0; opacity: 0.9; }
+        
+        .slots-available {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+        
+        .form-section {
+            padding: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .info-box {
+            background: #f0f5ff;
+            padding: 1rem;
+            border-radius: 5px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box p { margin: 0.5rem 0; color: #555; }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #8b1429);
+            color: white;
+        }
+        
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(196,30,58,0.3); }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover { background: #5a6268; }
+        
+        .error-box {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #dc3545;
+        }
+        
+        @media (max-width: 768px) {
+            .temple-header { flex-direction: column; }
+            .button-group { flex-direction: column; }
+            .form-row { grid-template-columns: 1fr; }
+            .form-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <div>
+            <strong>E-Dharshan</strong>
+        </div>
+        <div>
+            <a href="{% url 'dashboard' %}#available-temples"><i class="fas fa-arrow-left"></i> Back to Temples</a>
+            <a href="{% url 'dashboard' %}"><i class="fas fa-user"></i> Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Booking Container -->
+    <div class="container">
+        <!-- Temple Header -->
+        <div class="temple-header">
+            {% if temple.image %}
+                <div class="temple-image">
+                    <img src="{{ temple.image.url }}" alt="{{ temple.name }}">
+                </div>
+            {% endif %}
+            <div class="temple-info">
+                <h1>{{ temple.name }}</h1>
+                <p><i class="fas fa-map-marker-alt"></i> {{ temple.location }}</p>
+                <p style="margin-top: 1rem;">{{ temple.description }}</p>
+                <div class="slots-available">
+                    <i class="fas fa-chair"></i> {{ temple.available_slots }}/{{ temple.total_slots }} slots available
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="form-section">
+            <h2 style="color: var(--primary-color); margin-bottom: 1.5rem;">
+                <i class="fas fa-ticket-alt"></i> Book Your Ticket
+            </h2>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-box">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Booking Date -->
+                <div class="form-group">
+                    <label for="booking_date">
+                        <i class="fas fa-calendar-alt"></i> Booking Date *
+                    </label>
+                    <input 
+                        type="date" 
+                        id="booking_date" 
+                        name="booking_date" 
+                        required
+                        min="{% now 'Y-m-d' %}"
+                    >
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">Select a date (today or later)</small>
+                </div>
+
+                <!-- Time Slot -->
+                {% if timeslots %}
+                    <div class="form-group">
+                        <label for="timeslot_id">
+                            <i class="fas fa-clock"></i> Preferred Time Slot
+                        </label>
+                        <select id="timeslot_id" name="timeslot_id">
+                            <option value="">-- Any Time --</option>
+                            {% for slot in timeslots %}
+                                <option value="{{ slot.id }}">
+                                    {{ slot.day_of_week }} {{ slot.start_time|time:"H:i" }}-{{ slot.end_time|time:"H:i" }} ({{ slot.available_slots }}/{{ slot.total_slots }} available)
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small style="color: #666; display: block; margin-top: 0.25rem;">Select a time slot or leave empty for flexible timing</small>
+                    </div>
+                {% else %}
+                    <div class="info-box">
+                        <p><i class="fas fa-info-circle"></i> No specific time slots configured. Booking will be flexible.</p>
+                    </div>
+                {% endif %}
+
+                <!-- Number of Tickets -->
+                <div class="form-group">
+                    <label for="number_of_tickets">
+                        <i class="fas fa-ticket-alt"></i> Number of Tickets *
+                    </label>
+                    <input 
+                        type="number" 
+                        id="number_of_tickets" 
+                        name="number_of_tickets" 
+                        min="1" 
+                        max="{{ temple.available_slots }}"
+                        value="1"
+                        required
+                    >
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">Maximum {{ temple.available_slots }} tickets available</small>
+                </div>
+
+                <!-- Info Box -->
+                <div class="info-box">
+                    <p><strong><i class="fas fa-check-circle"></i> Booking Information</strong></p>
+                    <p>Once you confirm this booking, your slots will be reserved. You can cancel the booking from your dashboard anytime before the date.</p>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Confirm Booking
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set minimum date to today
+        const dateInput = document.getElementById('booking_date');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+        
+        // Validate number of tickets
+        const ticketsInput = document.getElementById('number_of_tickets');
+        const maxSlots = parseInt("{{ temple.available_slots }}");
+        
+        ticketsInput.addEventListener('change', function() {
+            if (parseInt(this.value) > maxSlots) {
+                this.value = maxSlots;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Registration - E-Dharshan</title>
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .auth-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,#1a1a1a 0%,#333 100%);}
+        .auth-card{background:white;border-radius:12px;padding:2.2rem;max-width:480px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,0.3);}
+        .auth-header{text-align:center;margin-bottom:1.2rem}
+        .auth-header img{height:56px;width:56px;border-radius:8px}
+        .form-group{margin-bottom:1rem}
+        .form-group label{display:block;margin-bottom:0.4rem;font-weight:600}
+        .form-group input{width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:6px}
+        .btn-submit{width:100%;padding:0.8rem;background:linear-gradient(135deg,var(--primary-color),#8b1429);color:#fff;border:none;border-radius:6px;font-weight:700}
+        .back-home{margin-top:0.8rem;text-align:center}
+        .back-home a{color:var(--primary-color);text-decoration:none}
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="{% static 'bookings/images/logo1.png' %}" alt="Logo">
+                <h2 style="color:var(--primary-color);margin:0.5rem 0 0 0">Admin Register</h2>
+                <p style="color:#666;margin:0.25rem 0 0 0">Create an admin account</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="background:#f8d7da;color:#721c24;padding:0.6rem;border-radius:6px;margin-bottom:0.75rem">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" id="adminRegisterForm">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required minlength="3" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Optional">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Create Admin Account</button>
+            </form>
+
+            <div class="back-home">
+                <p style="margin:0;color:#666">Already an admin? <a href="{% url 'admin_login' %}">Admin Login</a></p>
+                <p style="margin:0.5rem 0 0 0"><a href="{% url 'home' %}">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('adminRegisterForm');
+        form.addEventListener('submit', function(e){
+            const pwd = document.getElementById('password').value;
+            const cpwd = document.getElementById('confirm_password').value;
+            if(pwd !== cpwd){
+                e.preventDefault();
+                alert('Passwords do not match');
+            }
+        });
+    </script>
+</body>
+</html>
